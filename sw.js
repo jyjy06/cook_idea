@@ -1,6 +1,6 @@
 // 好煮意 Cook Idea — offline support.
 // When you change any app file, bump this version so phones pick up the new files.
-const CACHE = 'cook-idea-v1';
+const CACHE = 'cook-idea-v2';
 const FILES = [
   './',
   './index.html',
