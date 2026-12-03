@@ -7,10 +7,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="好煮意">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>好煮意 Cook Idea</title>
 <style>
 :root{
@@ -153,25 +149,6 @@ textarea.input{resize:none;min-height:70px}
 .toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translate(-50%,-80px);background:var(--text);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;transition:transform .25s;white-space:nowrap}
 .toast.show{transform:translate(-50%,0)}
 .muted{color:var(--muted);font-size:12px}
-
-/* backup */
-.pill{margin-left:auto;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--soft);color:var(--orange);font-size:13px;font-weight:700}
-.pill svg{width:18px;height:18px}
-.pill:active{background:var(--soft2)}
-.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:none}
-.pill.due .dot{display:block}
-.remind{display:flex;align-items:center;gap:10px;background:#FFF4D6;border:1px solid #FFE2A0;border-radius:14px;padding:10px 12px;margin-bottom:16px;font-size:13px;cursor:pointer}
-.remind b{color:var(--orange);margin-left:auto;white-space:nowrap}
-.bk{background:var(--soft);border-radius:16px;padding:14px;margin-bottom:14px}
-.bk .when{font-size:17px;font-weight:800;margin:2px 0 4px}
-.bk .when.warn{color:var(--red)}
-.bk-btns{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
-.bk-btns .btn{display:flex;align-items:center;justify-content:center;gap:8px}
-.bk-btns svg{width:20px;height:20px}
-.status{display:flex;align-items:center;gap:8px;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
-.status i{width:9px;height:9px;border-radius:50%;background:#C9B8A8;flex:none}
-.status.ok i{background:#3DB36B}
-hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0 14px}
 </style>
 </head>
 <body>
@@ -179,17 +156,14 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0 14px}
   <header>
     <div class="logo">煮</div>
     <div class="brand"><h1>好煮意</h1><small>Cook Idea</small></div>
-    <button class="pill" id="settingsBtn" aria-label="Backup and settings">
-      <span class="dot"></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>
-      备份 Backup
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
     </button>
   </header>
 
   <main>
     <!-- Ingredients -->
     <section class="view active" id="v-ing">
-      <div class="remind" id="remind" style="display:none"></div>
       <div class="stats">
         <div class="stat hero"><div class="k">采购总额 Total bought</div><div class="v" id="sTotal">0</div></div>
         <div class="stat"><div class="k">库存价值 Stock value</div><div class="v" id="sStock">0</div></div>
@@ -272,25 +246,14 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0 14px}
 <!-- Settings sheet -->
 <div class="sheet" id="setSheet">
   <div class="grab"></div>
-  <h3>备份与设置 Backup & Settings</h3>
-  <div class="bk">
-    <div class="muted">上次备份 Last backup</div>
-    <div class="when" id="bkWhen">—</div>
-    <div class="muted" id="bkCount"></div>
-  </div>
-  <div class="bk-btns">
-    <button class="btn" id="exportBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-      下载备份 Download backup</button>
-    <button class="btn ghost" id="importBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>
-      上传备份 Upload backup</button>
+  <h3>设置 Settings</h3>
+  <div class="field"><label class="f">货币符号 Currency symbol</label><input class="input" id="sCur" maxlength="4"></div>
+  <p class="muted field">资料只保存在这部手机的浏览器里。建议定期备份。<br>Data is saved only in this phone's browser. Back up regularly.</p>
+  <div class="actions field">
+    <button class="btn ghost" id="exportBtn">备份 Export</button>
+    <button class="btn ghost" id="importBtn">还原 Import</button>
   </div>
   <input type="file" id="importInput" accept="application/json,.json" hidden>
-  <p class="muted field">资料只保存在这部手机里，不会上传到网络。备份文件包含所有食材、记录和照片。<br>Data stays on this phone only. A backup file holds all ingredients, records and photos.</p>
-  <div class="status" id="offStatus"><i></i><span></span></div>
-  <hr class="sep">
-  <div class="field"><label class="f">货币符号 Currency symbol</label><input class="input" id="sCur" maxlength="4"></div>
   <button class="btn block" id="sDone">完成 Done</button>
 </div>
 
@@ -587,106 +550,35 @@ function renderHist() {
 }
 
 /* ---------- Settings ---------- */
-const DAY = 864e5;
-const hasData = () => S.ingredients.length > 0 || S.meals.length > 0;
-const daysSinceBackup = () => S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / DAY) : null;
-const backupDue = () => hasData() && (S.lastBackup == null || daysSinceBackup() >= 7);
-function fmtWhen(ts) {
-  const d = new Date(ts), p = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-
-function renderBackupInfo() {
-  const w = $('#bkWhen'), ds = daysSinceBackup();
-  if (S.lastBackup == null) { w.textContent = '还没备份过 Never'; w.classList.toggle('warn', hasData()); }
-  else {
-    w.textContent = fmtWhen(S.lastBackup) + (ds === 0 ? '（今天 today）' : `（${ds} 天前 days ago）`);
-    w.classList.toggle('warn', ds >= 7);
-  }
-  $('#bkCount').textContent = `${S.ingredients.length} 项食材 ingredients · ${S.meals.length} 条记录 records`;
-  const st = $('#offStatus'), ok = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-  st.classList.toggle('ok', ok);
-  st.querySelector('span').textContent = ok
-    ? '离线可用：没有网络也能打开 Works offline'
-    : (location.protocol.startsWith('http') ? '正在准备离线模式… Preparing offline mode (reopen the app once)' : '用网址打开后才能离线使用 Open from the web link to enable offline');
-}
-function renderRemind() {
-  const r = $('#remind'), due = backupDue();
-  $('#settingsBtn').classList.toggle('due', due);
-  if (!due) { r.style.display = 'none'; return; }
-  const ds = daysSinceBackup();
-  r.innerHTML = `<span>💾</span><span>${ds == null ? '还没备份过资料 You haven\'t backed up yet' : `${ds} 天没备份了 No backup for ${ds} days`}</span><b>备份 Back up ›</b>`;
-  r.style.display = 'flex';
-}
-$('#remind').onclick = () => $('#settingsBtn').click();
-
-$('#settingsBtn').onclick = () => { $('#sCur').value = S.currency; renderBackupInfo(); openSheet($('#setSheet')); };
+$('#settingsBtn').onclick = () => { $('#sCur').value = S.currency; openSheet($('#setSheet')); };
 $('#sDone').onclick = () => { S.currency = $('#sCur').value.trim() || 'RM'; save(); closeSheets(); render(); };
-
-$('#exportBtn').onclick = async () => {
-  if (!hasData()) return toast('还没有资料可以备份 Nothing to back up yet');
-  const now = Date.now();
-  const data = { app: 'cook-idea', version: 1, exportedAt: now, currency: S.currency, ingredients: S.ingredients, meals: S.meals };
-  const name = `cook-idea-backup-${today()}.json`;
-  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-  const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  let file = null;
-  try { file = new File([blob], name, { type: 'application/json' }); } catch (_) {}
-  // On phones, the share sheet lets you "Save to Files" / Google Drive / WhatsApp etc.
-  if (mobile && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: '好煮意 Cook Idea backup' });
-    } catch (e) {
-      if (e && e.name === 'AbortError') return; // user cancelled
-      downloadBlob(blob, name);
-    }
-  } else {
-    downloadBlob(blob, name);
-  }
-  S.lastBackup = now; save(); renderBackupInfo(); renderRemind();
-  toast('备份已下载 Backup saved');
-};
-function downloadBlob(blob, name) {
+$('#exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name;
+  a.href = URL.createObjectURL(blob); a.download = `cook-idea-backup-${today()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 $('#importBtn').onclick = () => $('#importInput').click();
 $('#importInput').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  let d;
   try {
-    d = JSON.parse(await f.text());
+    const d = JSON.parse(await f.text());
     if (!Array.isArray(d.ingredients) || !Array.isArray(d.meals)) throw 0;
-  } catch (_) { return toast('备份文件无效 Invalid backup file'); }
-  const when = d.exportedAt ? fmtWhen(d.exportedAt) : '?';
-  if (!confirm(`这个备份（${when}）有 ${d.ingredients.length} 项食材、${d.meals.length} 条记录。\n会取代手机里现在的资料，确定？\n\nThis backup (${when}) has ${d.ingredients.length} ingredients and ${d.meals.length} records.\nIt will REPLACE the data on this phone. Continue?`)) return;
-  S = { ingredients: d.ingredients, meals: d.meals, currency: d.currency || 'RM', lastBackup: d.exportedAt || Date.now() };
-  draft = { photo: null, sel: {} };
-  await save(); closeSheets(); render(); toast('已还原 Restored');
+    if (!confirm('用备份覆盖现有资料？ Replace current data with this backup?')) return;
+    S = { ingredients: d.ingredients, meals: d.meals, currency: d.currency || 'RM' };
+    save(); closeSheets(); render(); toast('已还原 Restored');
+  } catch (_) { toast('备份文件无效 Invalid backup file'); }
 };
 
 function render() {
-  renderRemind();
   if (view === 'ing') renderIng();
   else if (view === 'cook') renderCook();
   else renderHist();
 }
 
 load().then(() => { $('#cookDate').value = today(); render(); });
-
-/* ---------- offline support ---------- */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if ($('#setSheet').classList.contains('show')) renderBackupInfo(); });
-}
-// Ask the browser not to clear this app's saved data when the phone is low on space
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 </body>
 </html>
