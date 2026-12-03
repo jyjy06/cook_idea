@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F26B1D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="好煮意">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>好煮意 Cook Idea</title>
+<style>
+:root{
+  --orange:#F26B1D; --red:#E23B2E; --yellow:#FFC233; --white:#FFFFFF;
+  --soft:#FFF7EE; --soft2:#FFEFD9; --text:#2B1D14; --muted:#9A8676; --line:#F2E4D6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--white)}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--text);-webkit-tap-highlight-color:transparent;font-size:15px;line-height:1.4}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:var(--white);padding:calc(14px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--yellow),var(--orange) 55%,var(--red));display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px}
+.brand h1{font-size:18px;font-weight:800;letter-spacing:.5px}
+.brand small{display:block;font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:-2px}
+header .icon-btn{margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:active{background:var(--soft)}
+
+main{padding:16px}
+.view{display:none}.view.active{display:block}
+
+/* summary */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stat{border-radius:16px;padding:14px;background:var(--soft)}
+.stat.hero{background:linear-gradient(135deg,var(--orange),var(--red));color:#fff}
+.stat .k{font-size:12px;opacity:.8}
+.stat .v{font-size:22px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+
+.section-title{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 10px}
+.section-title h2{font-size:16px;font-weight:700}
+.section-title span{font-size:12px;color:var(--muted)}
+
+/* ingredient card */
+.list{display:flex;flex-direction:column;gap:10px}
+.ing{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--white)}
+.ing:active{background:var(--soft)}
+.ing-top{display:flex;align-items:center;gap:8px}
+.ing-name{font-weight:700;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--soft2);color:var(--orange);font-weight:600;white-space:nowrap}
+.tag.low{background:#FFE9E6;color:var(--red)}
+.tag.out{background:#F1ECE8;color:var(--muted)}
+.ing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.ing-grid div{font-size:12px;color:var(--muted)}
+.ing-grid b{display:block;font-size:14px;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:6px;background:var(--soft2);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.bar i.low{background:var(--red)}
+.ing-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.ing-foot b{color:var(--text)}
+
+.empty{text-align:center;color:var(--muted);padding:40px 16px;border:1.5px dashed var(--line);border-radius:18px}
+.empty .big{font-size:34px;margin-bottom:6px}
+
+/* FAB */
+.fab{position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(86px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--orange);color:#fff;font-size:30px;line-height:1;box-shadow:0 8px 20px rgba(242,107,29,.35);display:grid;place-items:center;z-index:9}
+.fab:active{transform:scale(.95)}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--white);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav .wrap{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--muted);font-size:11px}
+nav button svg{width:24px;height:24px}
+nav button.active{color:var(--orange);font-weight:700}
+
+/* form */
+.card{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:16px}
+label.f{display:block;font-size:12px;color:var(--muted);margin:0 2px 6px}
+.input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--white);outline:none;font-size:16px}
+.input:focus{border-color:var(--orange)}
+textarea.input{resize:none;min-height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:12px}
+.hint{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.hint b{color:var(--orange);font-variant-numeric:tabular-nums}
+
+.photo{display:grid;place-items:center;aspect-ratio:4/3;border-radius:14px;background:var(--soft);border:1.5px dashed #F3C9A6;color:var(--orange);overflow:hidden;position:relative;cursor:pointer;margin-bottom:12px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo .ph{text-align:center;font-size:13px}
+.photo .ph svg{width:34px;height:34px;margin-bottom:4px}
+.photo .clear{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:18px;line-height:30px}
+
+/* tick list */
+.tick{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;flex-wrap:wrap}
+.tick.on{border-color:var(--orange);background:var(--soft)}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid #E8D5C3;display:grid;place-items:center;flex:none;background:#fff}
+.tick.on .box{background:var(--orange);border-color:var(--orange)}
+.box svg{width:15px;height:15px;color:#fff;opacity:0}
+.tick.on .box svg{opacity:1}
+.tick .nm{flex:1;min-width:0}
+.tick .nm b{display:block;font-weight:600}
+.tick .nm small{color:var(--muted);font-size:12px}
+.use{display:flex;align-items:center;gap:8px;width:100%;padding-left:36px}
+.use input{width:110px;padding:8px 10px;font-size:16px}
+.use .u{font-size:13px;color:var(--muted)}
+.use .c{margin-left:auto;font-weight:700;color:var(--orange);font-variant-numeric:tabular-nums}
+.err{color:var(--red)!important}
+
+.savebar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));margin-top:16px;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(43,29,20,.08)}
+.savebar .k{font-size:12px;color:var(--muted)}
+.savebar .v{font-size:20px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+.btn{border-radius:14px;padding:12px 18px;font-weight:700;background:var(--orange);color:#fff}
+.btn:active{filter:brightness(.92)}
+.btn.ghost{background:var(--soft);color:var(--orange)}
+.btn.danger{background:#FFE9E6;color:var(--red)}
+.btn.block{width:100%}
+.savebar .btn{margin-left:auto}
+
+/* history */
+.day{margin-bottom:22px}
+.day-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px 8px;border-bottom:2px solid var(--yellow);margin-bottom:10px}
+.day-head h3{font-size:15px}
+.day-head h3 small{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px}
+.day-head .tot{font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+.meal{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.meal img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.meal .bd{padding:12px 14px}
+.meal .rm{font-weight:700;margin-bottom:6px;display:flex;gap:8px;align-items:flex-start}
+.meal .rm span{flex:1;white-space:pre-wrap;word-break:break-word}
+.meal .rm .del{color:var(--muted);font-size:12px;padding:2px 4px}
+.meal ul{list-style:none;font-size:13px;color:var(--muted)}
+.meal li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.meal li b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meal .mt{display:flex;justify-content:space-between;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-weight:700}
+.meal .mt b{color:var(--orange)}
+
+/* sheet */
+.mask{position:fixed;inset:0;background:rgba(43,29,20,.35);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.mask.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--white);border-radius:22px 22px 0 0;max-width:480px;margin:0 auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;max-height:92vh;overflow:auto}
+.sheet.show{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-size:18px;margin-bottom:14px}
+.sheet .actions{display:flex;gap:10px;margin-top:6px}
+.sheet .actions .btn{flex:1}
+
+.toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translate(-50%,-80px);background:var(--text);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;transition:transform .25s;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.muted{color:var(--muted);font-size:12px}
+
+/* backup */
+.pill{margin-left:auto;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--soft);color:var(--orange);font-size:13px;font-weight:700}
+.pill svg{width:18px;height:18px}
+.pill:active{background:var(--soft2)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:none}
+.pill.due .dot{display:block}
+.remind{display:flex;align-items:center;gap:10px;background:#FFF4D6;border:1px solid #FFE2A0;border-radius:14px;padding:10px 12px;margin-bottom:16px;font-size:13px;cursor:pointer}
+.remind b{color:var(--orange);margin-left:auto;white-space:nowrap}
+.bk{background:var(--soft);border-radius:16px;padding:14px;margin-bottom:14px}
+.bk .when{font-size:17px;font-weight:800;margin:2px 0 4px}
+.bk .when.warn{color:var(--red)}
+.bk-btns{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.bk-btns .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.bk-btns svg{width:20px;height:20px}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.status i{width:9px;height:9px;border-radius:50%;background:#C9B8A8;flex:none}
+.status.ok i{background:#3DB36B}
+hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0 14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">煮</div>
+    <div class="brand"><h1>好煮意</h1><small>Cook Idea</small></div>
+    <button class="pill" id="settingsBtn" aria-label="Backup and settings">
+      <span class="dot"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>
+      备份 Backup
+    </button>
+  </header>
+
+  <main>
+    <!-- Ingredients -->
+    <section class="view active" id="v-ing">
+      <div class="remind" id="remind" style="display:none"></div>
+      <div class="stats">
+        <div class="stat hero"><div class="k">采购总额 Total bought</div><div class="v" id="sTotal">0</div></div>
+        <div class="stat"><div class="k">库存价值 Stock value</div><div class="v" id="sStock">0</div></div>
+      </div>
+      <div class="section-title"><h2>我的食材 Ingredients</h2><span id="ingCount"></span></div>
+      <div class="list" id="ingList"></div>
+    </section>
+
+    <!-- Cook record -->
+    <section class="view" id="v-cook">
+      <div class="card">
+        <div class="photo" id="photoBox"></div>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+        <div class="field">
+          <label class="f">日期 Date</label>
+          <input class="input" type="date" id="cookDate">
+        </div>
+        <div>
+          <label class="f">备注 Remark（例如菜名 e.g. dish name）</label>
+          <textarea class="input" id="cookRemark" placeholder="番茄炒蛋 Tomato egg stir-fry"></textarea>
+        </div>
+      </div>
+      <div class="section-title"><h2>勾选用到的食材 Tick ingredients used</h2></div>
+      <div class="list" id="tickList"></div>
+      <div class="savebar">
+        <div><div class="k">本次成本 Cost</div><div class="v" id="cookCost">0</div></div>
+        <button class="btn" id="saveCook">保存 Save</button>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="view" id="v-hist">
+      <div class="stats">
+        <div class="stat hero"><div class="k">今日成本 Today</div><div class="v" id="hToday">0</div></div>
+        <div class="stat"><div class="k">本月成本 This month</div><div class="v" id="hMonth">0</div></div>
+      </div>
+      <div id="histList"></div>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="Add ingredient">+</button>
+
+  <nav>
+    <div class="wrap">
+      <button data-v="ing" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        食材 Ingredients</button>
+      <button data-v="cook">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18v2a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7z"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/></svg>
+        煮食 Cook</button>
+      <button data-v="hist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        账本 Records</button>
+    </div>
+  </nav>
+</div>
+
+<!-- Ingredient sheet -->
+<div class="mask" id="mask"></div>
+<div class="sheet" id="ingSheet">
+  <div class="grab"></div>
+  <h3 id="ingSheetTitle">新增食材 Add ingredient</h3>
+  <div class="field"><label class="f">食材 Item</label><input class="input" id="fName" placeholder="鸡蛋 Eggs"></div>
+  <div class="row field">
+    <div><label class="f">数量 Quantity</label><input class="input" id="fQty" type="number" inputmode="decimal" min="0" step="any" placeholder="10"></div>
+    <div><label class="f">单位 Unit</label><input class="input" id="fUnit" list="units" placeholder="个 pcs"></div>
+  </div>
+  <datalist id="units"><option value="个 pcs"><option value="g"><option value="kg"><option value="ml"><option value="L"><option value="包 pack"><option value="把 bunch"><option value="片 slice"><option value="粒 piece"><option value="罐 can"></datalist>
+  <div class="row field">
+    <div><label class="f">价格 Price</label><input class="input" id="fPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="6.50"></div>
+    <div><label class="f">购买日期 Date</label><input class="input" id="fDate" type="date"></div>
+  </div>
+  <div class="hint field"><span>单价 Price per unit</span><b id="fPer">—</b></div>
+  <div class="actions">
+    <button class="btn danger" id="fDelete" style="display:none;flex:0 0 auto">删除</button>
+    <button class="btn" id="fSave">保存 Save</button>
+  </div>
+</div>
+
+<!-- Settings sheet -->
+<div class="sheet" id="setSheet">
+  <div class="grab"></div>
+  <h3>备份与设置 Backup & Settings</h3>
+  <div class="bk">
+    <div class="muted">上次备份 Last backup</div>
+    <div class="when" id="bkWhen">—</div>
+    <div class="muted" id="bkCount"></div>
+  </div>
+  <div class="bk-btns">
+    <button class="btn" id="exportBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+      下载备份 Download backup</button>
+    <button class="btn ghost" id="importBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>
+      上传备份 Upload backup</button>
+  </div>
+  <input type="file" id="importInput" accept="application/json,.json" hidden>
+  <p class="muted field">资料只保存在这部手机里，不会上传到网络。备份文件包含所有食材、记录和照片。<br>Data stays on this phone only. A backup file holds all ingredients, records and photos.</p>
+  <div class="status" id="offStatus"><i></i><span></span></div>
+  <hr class="sep">
+  <div class="field"><label class="f">货币符号 Currency symbol</label><input class="input" id="sCur" maxlength="4"></div>
+  <button class="btn block" id="sDone">完成 Done</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
+const num = n => String(round(n, 3));
+
+let S = { ingredients: [], meals: [], currency: 'RM' };
+
+/* ---------- storage (IndexedDB, localStorage fallback) ---------- */
+let dbP = null;
+function idb() {
+  if (!dbP) dbP = new Promise((res, rej) => {
+    const r = indexedDB.open('cookidea', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbP;
+}
+async function load() {
+  try {
+    const db = await idb();
+    const v = await new Promise((res, rej) => {
+      const q = db.transaction('kv').objectStore('kv').get('state');
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    });
+    if (v) S = Object.assign(S, v);
+  } catch (e) {
+    try { const v = localStorage.getItem('cookidea'); if (v) S = Object.assign(S, JSON.parse(v)); } catch (_) {}
+  }
+}
+async function save() {
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => {
+      const t = db.transaction('kv', 'readwrite');
+      t.objectStore('kv').put(S, 'state');
+      t.oncomplete = res; t.onerror = () => rej(t.error);
+    });
+  } catch (e) {
+    try { localStorage.setItem('cookidea', JSON.stringify(S)); }
+    catch (_) { toast('保存失败 Save failed'); }
+  }
+}
+
+/* ---------- calculations ---------- */
+const money = n => S.currency + (n || 0).toFixed(2);
+const unitPrice = ing => ing.qty > 0 ? ing.price / ing.qty : 0;
+const perFmt = n => S.currency + (n >= 1 ? n.toFixed(2) : n.toFixed(n >= 0.1 ? 3 : 4));
+function usedOf(id) {
+  let u = 0;
+  for (const m of S.meals) for (const it of m.items) if (it.id === id) u += it.qty;
+  return u;
+}
+const balanceOf = ing => round(ing.qty - usedOf(ing.id), 4);
+const mealCost = m => m.items.reduce((a, it) => a + it.qty * it.unitPrice, 0);
+
+/* ---------- UI helpers ---------- */
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function openSheet(el) { $('#mask').classList.add('show'); el.classList.add('show'); }
+function closeSheets() { $('#mask').classList.remove('show'); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('show')); }
+$('#mask').onclick = closeSheets;
+
+let view = 'ing';
+function go(v) {
+  view = v;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
+  $('#fab').style.display = v === 'ing' ? '' : 'none';
+  render();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.v));
+
+/* ---------- Ingredients view ---------- */
+function renderIng() {
+  const list = [...S.ingredients].sort((a, b) => {
+    const ea = balanceOf(a) <= 0, eb = balanceOf(b) <= 0;
+    if (ea !== eb) return ea ? 1 : -1;
+    return (b.date || '').localeCompare(a.date || '') || b.created - a.created;
+  });
+  $('#sTotal').textContent = money(S.ingredients.reduce((a, i) => a + i.price, 0));
+  $('#sStock').textContent = money(S.ingredients.reduce((a, i) => a + Math.max(0, balanceOf(i)) * unitPrice(i), 0));
+  $('#ingCount').textContent = list.length ? list.length + ' 项 items' : '';
+  if (!list.length) {
+    $('#ingList').innerHTML = `<div class="empty"><div class="big">🧺</div>还没有食材，点 <b style="color:var(--orange)">+</b> 记录你买的东西<br>No ingredients yet — tap + to add</div>`;
+    return;
+  }
+  $('#ingList').innerHTML = list.map(i => {
+    const bal = balanceOf(i), pct = i.qty > 0 ? Math.max(0, Math.min(100, bal / i.qty * 100)) : 0;
+    const low = bal > 0 && pct <= 20;
+    const tag = bal <= 0 ? '<span class="tag out">用完 Used up</span>' : low ? '<span class="tag low">快用完 Low</span>' : '';
+    return `<div class="ing" data-id="${i.id}">
+      <div class="ing-top"><div class="ing-name">${esc(i.name)}</div>${tag}<span class="tag">${esc(i.date || '')}</span></div>
+      <div class="ing-grid">
+        <div>数量 Qty<b>${num(i.qty)} ${esc(i.unit)}</b></div>
+        <div>价格 Price<b>${money(i.price)}</b></div>
+        <div>单价 /unit<b>${perFmt(unitPrice(i))}</b></div>
+      </div>
+      <div class="bar"><i class="${low ? 'low' : ''}" style="width:${pct}%"></i></div>
+      <div class="ing-foot"><span>已用 Used ${num(i.qty - bal)} ${esc(i.unit)}</span><span>余额 Balance <b>${num(bal)} ${esc(i.unit)}</b></span></div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.ing').forEach(el => el.onclick = () => editIng(el.dataset.id));
+}
+
+let editingId = null;
+function updatePer() {
+  const q = parseFloat($('#fQty').value), p = parseFloat($('#fPrice').value);
+  const u = $('#fUnit').value.trim();
+  $('#fPer').textContent = q > 0 && p >= 0 ? perFmt(p / q) + (u ? ' / ' + u : '') : '—';
+}
+['#fQty', '#fPrice', '#fUnit'].forEach(s => $(s).addEventListener('input', updatePer));
+
+function editIng(id) {
+  editingId = id || null;
+  const i = id ? S.ingredients.find(x => x.id === id) : null;
+  $('#ingSheetTitle').textContent = i ? '编辑食材 Edit ingredient' : '新增食材 Add ingredient';
+  $('#fName').value = i ? i.name : '';
+  $('#fQty').value = i ? i.qty : '';
+  $('#fUnit').value = i ? i.unit : '';
+  $('#fPrice').value = i ? i.price : '';
+  $('#fDate').value = i ? i.date : today();
+  $('#fDelete').style.display = i ? '' : 'none';
+  updatePer();
+  openSheet($('#ingSheet'));
+  if (!i) setTimeout(() => $('#fName').focus(), 250);
+}
+$('#fab').onclick = () => editIng(null);
+
+$('#fSave').onclick = () => {
+  const name = $('#fName').value.trim(), qty = parseFloat($('#fQty').value),
+        price = parseFloat($('#fPrice').value), unit = $('#fUnit').value.trim(), date = $('#fDate').value || today();
+  if (!name) return toast('请输入食材 Enter item name');
+  if (!(qty > 0)) return toast('数量要大于 0 Qty must be > 0');
+  if (!(price >= 0)) return toast('请输入价格 Enter price');
+  if (editingId) {
+    const used = usedOf(editingId);
+    if (qty < used - 1e-9) return toast(`已用 ${num(used)}，数量不能更少 Qty below used`);
+    Object.assign(S.ingredients.find(x => x.id === editingId), { name, qty, price, unit, date });
+  } else {
+    S.ingredients.push({ id: uid(), name, qty, price, unit, date, created: Date.now() });
+  }
+  save(); closeSheets(); render(); toast('已保存 Saved');
+};
+$('#fDelete').onclick = () => {
+  const n = S.meals.filter(m => m.items.some(it => it.id === editingId)).length;
+  if (!confirm(n ? `这个食材用在 ${n} 条记录里，记录会保留。确定删除？\nUsed in ${n} record(s); records are kept. Delete?` : '确定删除？ Delete this ingredient?')) return;
+  S.ingredients = S.ingredients.filter(x => x.id !== editingId);
+  delete draft.sel[editingId];
+  save(); closeSheets(); render(); toast('已删除 Deleted');
+};
+
+/* ---------- Cook view ---------- */
+let draft = { photo: null, sel: {} };
+
+function renderPhoto() {
+  const box = $('#photoBox');
+  box.innerHTML = draft.photo
+    ? `<img src="${draft.photo}" alt=""><button class="clear" id="clearPhoto" aria-label="Remove photo">×</button>`
+    : `<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><br>上传照片 Upload photo</div>`;
+  const c = $('#clearPhoto');
+  if (c) c.onclick = e => { e.stopPropagation(); draft.photo = null; renderPhoto(); };
+}
+$('#photoBox').onclick = () => $('#photoInput').click();
+$('#photoInput').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try { draft.photo = await compress(f); renderPhoto(); }
+  catch (_) { toast('无法读取照片 Cannot read photo'); }
+};
+function compress(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+
+function renderCook() {
+  if (!$('#cookDate').value) $('#cookDate').value = today();
+  renderPhoto();
+  const avail = S.ingredients.filter(i => balanceOf(i) > 0).sort((a, b) => a.name.localeCompare(b.name));
+  for (const id in draft.sel) if (!avail.some(i => i.id === id)) delete draft.sel[id];
+  if (!avail.length) {
+    $('#tickList').innerHTML = `<div class="empty"><div class="big">🥬</div>没有可用的食材，先去「食材」新增<br>No ingredients in stock — add some first</div>`;
+  } else {
+    $('#tickList').innerHTML = avail.map(i => {
+      const on = i.id in draft.sel;
+      return `<div class="tick ${on ? 'on' : ''}" data-id="${i.id}">
+        <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="nm"><b>${esc(i.name)}</b><small>余额 Balance ${num(balanceOf(i))} ${esc(i.unit)} · ${perFmt(unitPrice(i))}/${esc(i.unit)}</small></div>
+        ${on ? `<div class="use">
+          <input class="input" type="number" inputmode="decimal" min="0" step="any" placeholder="用量 Used" value="${draft.sel[i.id] ?? ''}" data-q="${i.id}">
+          <span class="u">${esc(i.unit)}</span><span class="c" data-c="${i.id}"></span></div>` : ''}
+      </div>`;
+    }).join('');
+    document.querySelectorAll('.tick').forEach(el => el.onclick = e => {
+      if (e.target.closest('.use')) return;
+      const id = el.dataset.id;
+      if (id in draft.sel) delete draft.sel[id]; else draft.sel[id] = '';
+      renderCook();
+      const inp = document.querySelector(`[data-q="${id}"]`);
+      if (inp) inp.focus();
+    });
+    document.querySelectorAll('[data-q]').forEach(inp => inp.oninput = () => { draft.sel[inp.dataset.q] = inp.value; updateCost(); });
+  }
+  updateCost();
+}
+function updateCost() {
+  let total = 0;
+  for (const id in draft.sel) {
+    const i = S.ingredients.find(x => x.id === id); if (!i) continue;
+    const q = parseFloat(draft.sel[id]) || 0, bal = balanceOf(i);
+    const c = document.querySelector(`[data-c="${id}"]`);
+    if (c) {
+      if (q > bal + 1e-9) { c.textContent = '超出余额 > balance'; c.classList.add('err'); }
+      else { c.textContent = money(q * unitPrice(i)); c.classList.remove('err'); }
+    }
+    total += Math.min(q, bal) * unitPrice(i);
+  }
+  $('#cookCost').textContent = money(total);
+}
+
+$('#saveCook').onclick = () => {
+  const items = [];
+  for (const id in draft.sel) {
+    const i = S.ingredients.find(x => x.id === id); if (!i) continue;
+    const q = parseFloat(draft.sel[id]);
+    if (!(q > 0)) return toast(`请输入「${i.name}」用量 Enter amount used`);
+    if (q > balanceOf(i) + 1e-9) return toast(`「${i.name}」超出余额 Exceeds balance`);
+    items.push({ id, name: i.name, unit: i.unit, qty: q, unitPrice: unitPrice(i) });
+  }
+  if (!items.length) return toast('请勾选用到的食材 Tick at least one ingredient');
+  S.meals.push({ id: uid(), date: $('#cookDate').value || today(), remark: $('#cookRemark').value.trim(), photo: draft.photo, items, created: Date.now() });
+  save();
+  draft = { photo: null, sel: {} };
+  $('#cookRemark').value = '';
+  toast('已记录 Recorded');
+  go('hist');
+};
+
+/* ---------- History view ---------- */
+function renderHist() {
+  const t = today(), mon = t.slice(0, 7);
+  $('#hToday').textContent = money(S.meals.filter(m => m.date === t).reduce((a, m) => a + mealCost(m), 0));
+  $('#hMonth').textContent = money(S.meals.filter(m => m.date.startsWith(mon)).reduce((a, m) => a + mealCost(m), 0));
+  if (!S.meals.length) {
+    $('#histList').innerHTML = `<div class="empty"><div class="big">🍳</div>还没有煮食记录<br>No cooking records yet</div>`;
+    return;
+  }
+  const days = {};
+  for (const m of S.meals) (days[m.date] ||= []).push(m);
+  const wk = ['日','一','二','三','四','五','六'];
+  $('#histList').innerHTML = Object.keys(days).sort().reverse().map(d => {
+    const ms = days[d].sort((a, b) => b.created - a.created);
+    const dd = new Date(d + 'T00:00');
+    return `<div class="day">
+      <div class="day-head"><h3>${d === t ? '今天 Today' : d}<small>星期${wk[dd.getDay()]}</small></h3><span class="tot">${money(ms.reduce((a, m) => a + mealCost(m), 0))}</span></div>
+      ${ms.map(m => `<div class="meal">
+        ${m.photo ? `<img src="${m.photo}" alt="">` : ''}
+        <div class="bd">
+          <div class="rm"><span>${esc(m.remark) || '<span class="muted">（无备注 No remark）</span>'}</span><button class="del" data-del="${m.id}">删除</button></div>
+          <ul>${m.items.map(it => `<li><span>${esc(it.name)} · ${num(it.qty)} ${esc(it.unit)} × ${perFmt(it.unitPrice)}</span><b>${money(it.qty * it.unitPrice)}</b></li>`).join('')}</ul>
+          <div class="mt"><span>成本 Cost</span><b>${money(mealCost(m))}</b></div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    if (!confirm('删除这条记录？食材余额会加回去。\nDelete this record? Ingredient balances will be restored.')) return;
+    S.meals = S.meals.filter(m => m.id !== b.dataset.del);
+    save(); render(); toast('已删除 Deleted');
+  });
+}
+
+/* ---------- Settings ---------- */
+const DAY = 864e5;
+const hasData = () => S.ingredients.length > 0 || S.meals.length > 0;
+const daysSinceBackup = () => S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / DAY) : null;
+const backupDue = () => hasData() && (S.lastBackup == null || daysSinceBackup() >= 7);
+function fmtWhen(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function renderBackupInfo() {
+  const w = $('#bkWhen'), ds = daysSinceBackup();
+  if (S.lastBackup == null) { w.textContent = '还没备份过 Never'; w.classList.toggle('warn', hasData()); }
+  else {
+    w.textContent = fmtWhen(S.lastBackup) + (ds === 0 ? '（今天 today）' : `（${ds} 天前 days ago）`);
+    w.classList.toggle('warn', ds >= 7);
+  }
+  $('#bkCount').textContent = `${S.ingredients.length} 项食材 ingredients · ${S.meals.length} 条记录 records`;
+  const st = $('#offStatus'), ok = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  st.classList.toggle('ok', ok);
+  st.querySelector('span').textContent = ok
+    ? '离线可用：没有网络也能打开 Works offline'
+    : (location.protocol.startsWith('http') ? '正在准备离线模式… Preparing offline mode (reopen the app once)' : '用网址打开后才能离线使用 Open from the web link to enable offline');
+}
+function renderRemind() {
+  const r = $('#remind'), due = backupDue();
+  $('#settingsBtn').classList.toggle('due', due);
+  if (!due) { r.style.display = 'none'; return; }
+  const ds = daysSinceBackup();
+  r.innerHTML = `<span>💾</span><span>${ds == null ? '还没备份过资料 You haven\'t backed up yet' : `${ds} 天没备份了 No backup for ${ds} days`}</span><b>备份 Back up ›</b>`;
+  r.style.display = 'flex';
+}
+$('#remind').onclick = () => $('#settingsBtn').click();
+
+$('#settingsBtn').onclick = () => { $('#sCur').value = S.currency; renderBackupInfo(); openSheet($('#setSheet')); };
+$('#sDone').onclick = () => { S.currency = $('#sCur').value.trim() || 'RM'; save(); closeSheets(); render(); };
+
+$('#exportBtn').onclick = async () => {
+  if (!hasData()) return toast('还没有资料可以备份 Nothing to back up yet');
+  const now = Date.now();
+  const data = { app: 'cook-idea', version: 1, exportedAt: now, currency: S.currency, ingredients: S.ingredients, meals: S.meals };
+  const name = `cook-idea-backup-${today()}.json`;
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  let file = null;
+  try { file = new File([blob], name, { type: 'application/json' }); } catch (_) {}
+  // On phones, the share sheet lets you "Save to Files" / Google Drive / WhatsApp etc.
+  if (mobile && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: '好煮意 Cook Idea backup' });
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // user cancelled
+      downloadBlob(blob, name);
+    }
+  } else {
+    downloadBlob(blob, name);
+  }
+  S.lastBackup = now; save(); renderBackupInfo(); renderRemind();
+  toast('备份已下载 Backup saved');
+};
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+$('#importBtn').onclick = () => $('#importInput').click();
+$('#importInput').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let d;
+  try {
+    d = JSON.parse(await f.text());
+    if (!Array.isArray(d.ingredients) || !Array.isArray(d.meals)) throw 0;
+  } catch (_) { return toast('备份文件无效 Invalid backup file'); }
+  const when = d.exportedAt ? fmtWhen(d.exportedAt) : '?';
+  if (!confirm(`这个备份（${when}）有 ${d.ingredients.length} 项食材、${d.meals.length} 条记录。\n会取代手机里现在的资料，确定？\n\nThis backup (${when}) has ${d.ingredients.length} ingredients and ${d.meals.length} records.\nIt will REPLACE the data on this phone. Continue?`)) return;
+  S = { ingredients: d.ingredients, meals: d.meals, currency: d.currency || 'RM', lastBackup: d.exportedAt || Date.now() };
+  draft = { photo: null, sel: {} };
+  await save(); closeSheets(); render(); toast('已还原 Restored');
+};
+
+function render() {
+  renderRemind();
+  if (view === 'ing') renderIng();
+  else if (view === 'cook') renderCook();
+  else renderHist();
+}
+
+load().then(() => { $('#cookDate').value = today(); render(); });
+
+/* ---------- offline support ---------- */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if ($('#setSheet').classList.contains('show')) renderBackupInfo(); });
+}
+// Ask the browser not to clear this app's saved data when the phone is low on space
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>
